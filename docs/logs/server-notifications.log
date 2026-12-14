@@ -1,0 +1,31 @@
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [EventsGateway] EventsGateway initialized on port 3003
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [MailService] SMTP-сервер доступний: localhost:1025
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [OrdersService] Сервіс замовлень успішно підключено до білінгу та каталогу.
+[Nest] 505554  - 11/27/2026, 4:52:46 PM     LOG [HTTP] POST /auth/login 200 +119ms [::ffff:127.0.0.1]
+[Nest] 505554  - 11/27/2026, 4:52:46 PM     LOG [HTTP] POST /gadgets/transactional 201 +34ms [::ffff:127.0.0.1]
+[Nest] 505554  - 11/27/2026, 4:52:46 PM     LOG [HTTP] POST /auth/register 409 +6ms [::ffff:127.0.0.1]
+[Nest] 505554  - 11/27/2026, 4:52:46 PM     LOG [HTTP] POST /auth/login 200 +102ms [::ffff:127.0.0.1]
+[Nest] 505554  - 11/27/2026, 4:52:46 PM     LOG [MailService] Лист успішно надіслано на адресу client@example.com (Message ID: <eb2cb42a-6a4a-84e3-c04e-b905b538124c@gadget-store.local>)
+[Nest] 505554  - 11/27/2026, 4:52:46 PM     LOG [HTTP] POST /orders 201 +42ms [::ffff:127.0.0.1]
+[Nest] 505554  - 11/27/2026, 4:52:46 PM     LOG [EventsGateway] Клієнт підключився: mh0tSjbWdbDZgtcyAAAA (активних: 1)
+[Nest] 505554  - 11/27/2026, 4:52:46 PM     LOG [EventsGateway] Клієнт підключився: Z4sRgTd56m3e0FTpAAAB (активних: 2)
+[Nest] 505554  - 11/27/2026, 4:52:46 PM     LOG [EventsGateway] globalAlert від mh0tSjbWdbDZgtcyAAAA: Привіт з вкладки A!
+[Nest] 505554  - 11/27/2026, 4:52:46 PM     LOG [EventsGateway] Клієнт mh0tSjbWdbDZgtcyAAAA приєднався до кімнати: order_9fc2e0ae-6a18-4911-9068-ed0accbe6d72
+[Nest] 505554  - 11/27/2026, 4:52:47 PM     LOG [HTTP] PATCH /orders/9fc2e0ae-6a18-4911-9068-ed0accbe6d72/status 403 +3ms [::ffff:127.0.0.1]
+[Nest] 505554  - 11/27/2026, 4:52:47 PM     LOG [HTTP] PATCH /orders/9fc2e0ae-6a18-4911-9068-ed0accbe6d72/status 409 +9ms [::ffff:127.0.0.1]
+[Nest] 505554  - 11/27/2026, 4:52:47 PM     LOG [OrdersService] Замовлення 9fc2e0ae-6a18-4911-9068-ed0accbe6d72: CONFIRMED -> PROCESSING
+[Nest] 505554  - 11/27/2026, 4:52:47 PM     LOG [EventsGateway] Сповіщення надіслано в кімнату order_9fc2e0ae-6a18-4911-9068-ed0accbe6d72 (1 сокет.): {"event":"orderStatusChanged","status":"PROCESSING"}
+[Nest] 505554  - 11/27/2026, 4:52:47 PM     LOG [MailService] Лист успішно надіслано на адресу client@example.com (Message ID: <41f02ef2-ee65-b0c9-eb41-d76748c134bb@gadget-store.local>)
+[Nest] 505554  - 11/27/2026, 4:52:47 PM     LOG [HTTP] PATCH /orders/9fc2e0ae-6a18-4911-9068-ed0accbe6d72/status 200 +27ms [::ffff:127.0.0.1]
+[Nest] 505554  - 11/27/2026, 4:52:47 PM     LOG [OrdersService] Замовлення 9fc2e0ae-6a18-4911-9068-ed0accbe6d72: PROCESSING -> SHIPPED
+[Nest] 505554  - 11/27/2026, 4:52:47 PM     LOG [EventsGateway] Сповіщення надіслано в кімнату order_9fc2e0ae-6a18-4911-9068-ed0accbe6d72 (1 сокет.): {"event":"orderStatusChanged","status":"SHIPPED"}
+[Nest] 505554  - 11/27/2026, 4:52:47 PM     LOG [MailService] Лист успішно надіслано на адресу client@example.com (Message ID: <4dffb968-d839-f2fc-48ac-18df2c1cbc7c@gadget-store.local>)
+[Nest] 505554  - 11/27/2026, 4:52:47 PM     LOG [HTTP] PATCH /orders/9fc2e0ae-6a18-4911-9068-ed0accbe6d72/status 200 +30ms [::ffff:127.0.0.1]
+[Nest] 505554  - 11/27/2026, 4:52:48 PM     LOG [OrdersService] Замовлення 9fc2e0ae-6a18-4911-9068-ed0accbe6d72: SHIPPED -> DELIVERED
+[Nest] 505554  - 11/27/2026, 4:52:48 PM     LOG [EventsGateway] Сповіщення надіслано в кімнату order_9fc2e0ae-6a18-4911-9068-ed0accbe6d72 (1 сокет.): {"event":"orderStatusChanged","status":"DELIVERED"}
+[Nest] 505554  - 11/27/2026, 4:52:48 PM     LOG [MailService] Лист успішно надіслано на адресу client@example.com (Message ID: <812a1731-ccf7-e2fe-201a-1484b2b89a63@gadget-store.local>)
+[Nest] 505554  - 11/27/2026, 4:52:48 PM     LOG [HTTP] PATCH /orders/9fc2e0ae-6a18-4911-9068-ed0accbe6d72/status 200 +28ms [::ffff:127.0.0.1]
+[Nest] 505554  - 11/27/2026, 4:52:48 PM     LOG [HTTP] PATCH /orders/9fc2e0ae-6a18-4911-9068-ed0accbe6d72/status 409 +2ms [::ffff:127.0.0.1]
+[Nest] 505554  - 11/27/2026, 4:52:54 PM     LOG [EventsGateway] Клієнт mh0tSjbWdbDZgtcyAAAA вийшов з кімнати: order_9fc2e0ae-6a18-4911-9068-ed0accbe6d72
+[Nest] 505554  - 11/27/2026, 4:52:54 PM     LOG [EventsGateway] Клієнт відключився: mh0tSjbWdbDZgtcyAAAA (активних: 1)
+[Nest] 505554  - 11/27/2026, 4:52:54 PM     LOG [EventsGateway] Клієнт відключився: Z4sRgTd56m3e0FTpAAAB (активних: 0)

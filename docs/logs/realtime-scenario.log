@@ -1,0 +1,63 @@
+
+=== ПІДГОТОВКА: менеджер, гаджет з гарантією, покупець, замовлення ===
+> POST /auth/login -> 200
+> POST /gadgets/transactional -> 201
+гаджет 9495e79a-6a02-46b1-9ffa-99b309c11c4c, гарантія 24 міс.
+> POST /auth/register -> 409
+> POST /auth/login -> 200
+> POST /orders -> 201
+замовлення 9fc2e0ae-6a18-4911-9068-ed0accbe6d72: CONFIRMED, warrantyMonths=24, email={"sent":true,"messageId":"<eb2cb42a-6a4a-84e3-c04e-b905b538124c@gadget-store.local>"}
+
+=== РІВЕНЬ 1: ping/pong та broadcast між двома клієнтами ===
+[A] connect, socket.id = mh0tSjbWdbDZgtcyAAAA
+[B] connect, socket.id = Z4sRgTd56m3e0FTpAAAB
+[A] <- pong {"timestamp":"2026-11-27T15:52:46.282Z"}
+[A] <- globalAlert {"from":"mh0tSjbWdbDZgtcyAAAA","message":"Привіт з вкладки A!","timestamp":"2026-11-27T15:52:46.485Z"}
+[B] <- globalAlert {"from":"mh0tSjbWdbDZgtcyAAAA","message":"Привіт з вкладки A!","timestamp":"2026-11-27T15:52:46.485Z"}
+[B] <- exception {"status":"error","message":"Повідомлення не може бути порожнім","cause":{"pattern":"broadcastNotification","data":""}}
+
+=== РІВЕНЬ 2: кімнати ===
+[A] <- joined {"status":"success","roomId":"order_9fc2e0ae-6a18-4911-9068-ed0accbe6d72","members":1}
+[A] ack joinRoom {"status":"success","roomId":"order_9fc2e0ae-6a18-4911-9068-ed0accbe6d72","members":1}
+[B] <- exception {"status":"error","message":"roomId має мати формат order_<uuid замовлення>","cause":{"pattern":"joinRoom","data":{"roomId":"admin_secret"}}}
+
+=== РІВЕНЬ 2: SSE (metrics + orderStatusChanged для цього замовлення) ===
+> GET /notifications/events/stream?orderId=9fc2e0ae-6a18-4911-9068-ed0accbe6d72 -> 200 text/event-stream
+[SSE]  | event: metrics | id: metrics-0 | retry: 3000 | data: {"tick":0,"status":"UP","serverTime":"2026-11-27T15:52:47.103Z","uptimeSec":2,"activeConnections":2,"activeOrderRooms":1,"heapUsedMb":37.9}
+
+=== РІВЕНЬ 3: зміна статусу -> WebSocket у кімнату + SSE + email ===
+> PATCH /orders/9fc2e0ae-6a18-4911-9068-ed0accbe6d72/status -> 403
+> PATCH /orders/9fc2e0ae-6a18-4911-9068-ed0accbe6d72/status -> 409
+"Недопустимий перехід CONFIRMED -> DELIVERED. Дозволено: PROCESSING, CANCELLED"
+[A] <- orderStatusChanged {"orderId":"9fc2e0ae-6a18-4911-9068-ed0accbe6d72","room":"order_9fc2e0ae-6a18-4911-9068-ed0accbe6d72","previousStatus":"CONFIRMED","status":"PROCESSING","statusLabel":"Комплектується","productTitle":"Pixel Phone 10 Pro #66065","quantity":1,"total":46798.8,"currency":"UAH","warranty":{"state":"PENDING","months":24,"startsAt":null,"expiresAt":null},"changedAt":"2026-11-27T15:52:47.638Z"}
+[SSE] event: orderStatusChanged | id: 9fc2e0ae-6a18-4911-9068-ed0accbe6d72-2026-11-27T15:52:47.638Z | data: {"orderId":"9fc2e0ae-6a18-4911-9068-ed0accbe6d72","room":"order_9fc2e0ae-6a18-4911-9068-ed0accbe6d72","previousStatus":"CONFIRMED","status":"PROCESSING","statusLabel":"Комплектується","productTitle":"Pixel Phone 10 Pro #66065","quantity":1,"total":46798.8,"currency":"UAH","warranty":{"state":"PENDING","months":24,"startsAt":null,"expiresAt":null},"changedAt":"2026-11-27T15:52:47.638Z"}
+> PATCH /orders/9fc2e0ae-6a18-4911-9068-ed0accbe6d72/status -> 200
+{"success":true,"message":"Статус замовлення оновлено, сповіщення надіслано в кімнату та на пошту","status":"PROCESSING","notifications":{"room":"order_9fc2e0ae-6a18-4911-9068-ed0accbe6d72","event":"orderStatusChanged","socketsNotified":1,"email":{"sent":true,"messageId":"<41f02ef2-ee65-b0c9-eb41-d76748c134bb@gadget-store.local>"}}}
+[A] <- orderStatusChanged {"orderId":"9fc2e0ae-6a18-4911-9068-ed0accbe6d72","room":"order_9fc2e0ae-6a18-4911-9068-ed0accbe6d72","previousStatus":"PROCESSING","status":"SHIPPED","statusLabel":"Відправлено","productTitle":"Pixel Phone 10 Pro #66065","quantity":1,"total":46798.8,"currency":"UAH","warranty":{"state":"PENDING","months":24,"startsAt":null,"expiresAt":null},"changedAt":"2026-11-27T15:52:47.972Z"}
+[SSE] event: orderStatusChanged | id: 9fc2e0ae-6a18-4911-9068-ed0accbe6d72-2026-11-27T15:52:47.972Z | data: {"orderId":"9fc2e0ae-6a18-4911-9068-ed0accbe6d72","room":"order_9fc2e0ae-6a18-4911-9068-ed0accbe6d72","previousStatus":"PROCESSING","status":"SHIPPED","statusLabel":"Відправлено","productTitle":"Pixel Phone 10 Pro #66065","quantity":1,"total":46798.8,"currency":"UAH","warranty":{"state":"PENDING","months":24,"startsAt":null,"expiresAt":null},"changedAt":"2026-11-27T15:52:47.972Z"}
+> PATCH /orders/9fc2e0ae-6a18-4911-9068-ed0accbe6d72/status -> 200
+{"success":true,"message":"Статус замовлення оновлено, сповіщення надіслано в кімнату та на пошту","status":"SHIPPED","notifications":{"room":"order_9fc2e0ae-6a18-4911-9068-ed0accbe6d72","event":"orderStatusChanged","socketsNotified":1,"email":{"sent":true,"messageId":"<4dffb968-d839-f2fc-48ac-18df2c1cbc7c@gadget-store.local>"}}}
+[A] <- orderStatusChanged {"orderId":"9fc2e0ae-6a18-4911-9068-ed0accbe6d72","room":"order_9fc2e0ae-6a18-4911-9068-ed0accbe6d72","previousStatus":"SHIPPED","status":"DELIVERED","statusLabel":"Доставлено","productTitle":"Pixel Phone 10 Pro #66065","quantity":1,"total":46798.8,"currency":"UAH","warranty":{"state":"ACTIVE","months":24,"startsAt":"2026-11-27T15:52:48.305Z","expiresAt":"2028-11-27T15:52:48.305Z"},"changedAt":"2026-11-27T15:52:48.307Z"}
+[SSE] event: orderStatusChanged | id: 9fc2e0ae-6a18-4911-9068-ed0accbe6d72-2026-11-27T15:52:48.307Z | data: {"orderId":"9fc2e0ae-6a18-4911-9068-ed0accbe6d72","room":"order_9fc2e0ae-6a18-4911-9068-ed0accbe6d72","previousStatus":"SHIPPED","status":"DELIVERED","statusLabel":"Доставлено","productTitle":"Pixel Phone 10 Pro #66065","quantity":1,"total":46798.8,"currency":"UAH","warranty":{"state":"ACTIVE","months":24,"startsAt":"2026-11-27T15:52:48.305Z","expiresAt":"2028-11-27T15:52:48.305Z"},"changedAt":"2026-11-27T15:52:48.307Z"}
+> PATCH /orders/9fc2e0ae-6a18-4911-9068-ed0accbe6d72/status -> 200
+{"success":true,"message":"Статус замовлення оновлено, сповіщення надіслано в кімнату та на пошту","status":"DELIVERED","notifications":{"room":"order_9fc2e0ae-6a18-4911-9068-ed0accbe6d72","event":"orderStatusChanged","socketsNotified":1,"email":{"sent":true,"messageId":"<812a1731-ccf7-e2fe-201a-1484b2b89a63@gadget-store.local>"}}}
+> PATCH /orders/9fc2e0ae-6a18-4911-9068-ed0accbe6d72/status -> 409
+"Недопустимий перехід DELIVERED -> CANCELLED. Статус фінальний"
+[SSE] event: metrics | id: metrics-1 | retry: 3000 | data: {"tick":1,"status":"UP","serverTime":"2026-11-27T15:52:52.104Z","uptimeSec":7,"activeConnections":2,"activeOrderRooms":1,"heapUsedMb":43.1}
+
+=== ВИХІД З КІМНАТИ ===
+[A] <- left {"status":"success","roomId":"order_9fc2e0ae-6a18-4911-9068-ed0accbe6d72"}
+
+=== MAILPIT: листи для client@example.com ===
+- Замовлення № 9FC2E0AE: Доставлено. Гарантія: активна  (Message-ID: 812a1731-ccf7-e2fe-201a-1484b2b89a63@gadget-store.local)
+- Замовлення № 9FC2E0AE: Відправлено. Гарантія: очікує активації  (Message-ID: 4dffb968-d839-f2fc-48ac-18df2c1cbc7c@gadget-store.local)
+- Замовлення № 9FC2E0AE: Комплектується. Гарантія: очікує активації  (Message-ID: 41f02ef2-ee65-b0c9-eb41-d76748c134bb@gadget-store.local)
+- Підтвердження покупки: Pixel Phone 10 Pro #66065 (№ 9FC2E0AE)  (Message-ID: eb2cb42a-6a4a-84e3-c04e-b905b538124c@gadget-store.local)
+- Замовлення № 96B94082: Доставлено. Гарантія: активна  (Message-ID: 462b41d5-0911-a6ce-6134-cdd252eb144f@gadget-store.local)
+- Замовлення № 96B94082: Відправлено. Гарантія: очікує активації  (Message-ID: 9fda1179-42ca-f0aa-a381-a184b6585148@gadget-store.local)
+- Замовлення № 96B94082: Комплектується. Гарантія: очікує активації  (Message-ID: 4e6d3be9-1b47-f3ff-446b-f39dfe7e1733@gadget-store.local)
+- Підтвердження покупки: Galaxy Tab S11 Ultra (№ 96B94082)  (Message-ID: 9a828955-5c59-0f57-1724-89017008f903@gadget-store.local)
+- Підтвердження покупки: Galaxy Tab S11 Ultra (№ 8353DD4E)  (Message-ID: ca34748f-d890-b694-2cd5-2cc4fac563b4@gadget-store.local)
+- Замовлення № 97F11E5A: Доставлено. Гарантія: активна  (Message-ID: 1dfcedc7-39bf-38b8-d472-6e62a6f39865@gadget-store.local)
+
+SSE подій отримано: 5 (orderStatusChanged: 3)

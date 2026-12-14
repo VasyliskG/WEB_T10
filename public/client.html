@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gadget Store · Realtime</title>
+  <style>
+    :root {
+      --bg: #f3f4f6; --card: #ffffff; --text: #111827; --muted: #6b7280;
+      --border: #e5e7eb; --accent: #2563eb; --ok: #059669; --warn: #d97706;
+      --bad: #dc2626; --violet: #7c3aed; --code: #f9fafb;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120; --card: #111827; --text: #e5e7eb; --muted: #9ca3af;
+        --border: #1f2937; --code: #0f172a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text);
+      font: 14px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+      padding: 16px 24px; background: #111827; color: #fff; }
+    header .logo { width: 32px; height: 32px; border-radius: 8px; background: var(--accent);
+      display: grid; place-items: center; font-weight: 700; }
+    header h1 { margin: 0; font-size: 18px; flex: 1; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px;
+      border-radius: 999px; font-size: 12px; font-weight: 600; background: #374151; color: #fff; }
+    .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .pill.on { color: #34d399; } .pill.off { color: #f87171; }
+    main { display: grid; gap: 16px; padding: 16px; max-width: 1280px; margin: 0 auto;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+    section { background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    section h2 { margin: 0; font-size: 15px; display: flex; gap: 8px; align-items: center; }
+    section h2 small { color: var(--muted); font-weight: 400; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row > input, .row > select { flex: 1 1 160px; min-width: 0; }
+    input, select, button { font: inherit; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text); }
+    button { background: var(--accent); color: #fff; border-color: var(--accent); cursor: pointer; font-weight: 600; }
+    button.secondary { background: transparent; color: var(--text); border-color: var(--border); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    ul.log { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow: auto;
+      border: 1px solid var(--border); border-radius: 8px; background: var(--code); }
+    ul.log li { padding: 6px 10px; border-bottom: 1px solid var(--border); font-size: 13px; word-break: break-word; }
+    ul.log li:last-child { border-bottom: 0; }
+    ul.log li time { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 6px; }
+    ul.log li .tag { font-weight: 600; margin-right: 6px; }
+    ul.log li.empty { color: var(--muted); font-style: italic; }
+    .tag.in { color: var(--ok); } .tag.out { color: var(--accent); } .tag.err { color: var(--bad); }
+    .tag.room { color: var(--violet); } .tag.sse { color: var(--warn); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--code);
+      border: 1px solid var(--border); font-family: ui-monospace, monospace; }
+    .status-card { border: 1px solid var(--border); border-left: 4px solid var(--muted);
+      border-radius: 8px; padding: 12px; display: none; gap: 4px; flex-direction: column; }
+    .status-card.visible { display: flex; }
+    .status-card .big { font-size: 18px; font-weight: 700; }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+    .metric { background: var(--code); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+    .metric b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+    .metric span { color: var(--muted); font-size: 12px; }
+    pre { margin: 0; padding: 10px; background: var(--code); border: 1px solid var(--border);
+      border-radius: 8px; overflow: auto; max-height: 220px; font-size: 12px; }
+    .hint { color: var(--muted); font-size: 12px; margin: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">G</div>
+    <h1>Gadget Store · Realtime-клієнт</h1>
+    <span class="pill off" id="wsState">Socket.IO: відключено</span>
+    <span class="pill off" id="sseState">SSE: вимкнено</span>
+  </header>
+
+  <main>
+    <!-- Рівень 1 -->
+    <section>
+      <h2>1. Підключення та broadcast <small id="socketId"></small></h2>
+      <div class="row">
+        <button id="pingBtn" disabled>ping</button>
+        <button id="reconnectBtn" class="secondary">Перепідключити</button>
+      </div>
+      <form class="row" id="broadcastForm">
+        <input id="broadcastInput" placeholder="Повідомлення для всіх вкладок" maxlength="500" required>
+        <button type="submit" id="broadcastBtn" disabled>Надіслати всім</button>
+      </form>
+      <p class="hint">Відкрийте сторінку у двох вкладках: повідомлення з однієї з'явиться в обох (подія <code>globalAlert</code>).</p>
+      <ul class="log" id="globalLog"><li class="empty">Подій ще немає</li></ul>
+    </section>
+
+    <!-- Рівень 2: кімнати -->
+    <section>
+      <h2>2. Кімнати замовлень <small>order_&lt;orderId&gt;</small></h2>
+      <form class="row" id="roomForm">
+        <input id="roomInput" placeholder="UUID замовлення або order_<uuid>" required>
+        <button type="submit" id="joinBtn" disabled>Приєднатися</button>
+        <button type="button" id="leaveBtn" class="secondary" disabled>Вийти</button>
+      </form>
+      <div class="chips" id="roomChips"></div>
+      <div class="status-card" id="statusCard">
+        <span class="hint" id="statusOrder"></span>
+        <span class="big" id="statusLabel"></span>
+        <span id="statusWarranty"></span>
+      </div>
+      <ul class="log" id="roomLog"><li class="empty">Подій кімнат ще немає</li></ul>
+    </section>
+
+    <!-- Рівень 2: SSE -->
+    <section>
+      <h2>3. Server-Sent Events <small>/notifications/events/stream</small></h2>
+      <div class="row">
+        <input id="sseOrderInput" placeholder="orderId (необов'язково)">
+        <button id="sseStartBtn">Підключити</button>
+        <button id="sseStopBtn" class="secondary" disabled>Відключити</button>
+      </div>
+      <div class="metrics">
+        <div class="metric"><b id="mConn">—</b><span>WS-підключень</span></div>
+        <div class="metric"><b id="mRooms">—</b><span>кімнат order_*</span></div>
+        <div class="metric"><b id="mUptime">—</b><span>uptime, с</span></div>
+        <div class="metric"><b id="mHeap">—</b><span>heap, МБ</span></div>
+      </div>
+      <ul class="log" id="sseLog"><li class="empty">Потік не підключено</li></ul>
+    </section>
+
+    <!-- Рівень 3: панель менеджера -->
+    <section>
+      <h2>4. Панель менеджера <small>PATCH /orders/:id/status</small></h2>
+      <form class="row" id="loginForm">
+        <input id="loginEmail" type="email" value="manager@example.com" required>
+        <input id="loginPassword" type="password" placeholder="Пароль" required>
+        <button type="submit">Увійти</button>
+      </form>
+      <p class="hint" id="loginState">Не автентифіковано. Токен зберігається лише в пам'яті сторінки.</p>
+      <div class="row">
+        <select id="orderSelect" disabled><option>Спершу увійдіть</option></select>
+        <button id="reloadOrdersBtn" class="secondary" disabled>Оновити</button>
+      </div>
+      <div class="row">
+        <select id="statusSelect" disabled>
+          <option value="PROCESSING">PROCESSING: комплектується</option>
+          <option value="SHIPPED">SHIPPED: відправлено</option>
+          <option value="DELIVERED">DELIVERED: доставлено (старт гарантії)</option>
+          <option value="CANCELLED">CANCELLED: скасовано</option>
+        </select>
+        <button id="updateStatusBtn" disabled>Змінити статус</button>
+        <button id="watchBtn" class="secondary" disabled>Стежити</button>
+      </div>
+      <pre id="apiResponse">Тут з'явиться відповідь сервера</pre>
+    </section>
+  </main>
+
+  <script>
+    'use strict';
+
+    // Сторінку роздає сам Nest (http://localhost:3000/client.html) — працюємо
+    // з тим самим origin. З file:// або Live Server (5500) — з localhost:3000.
+    // ?server= приймається лише з allowlist локальних адрес: з цього origin
+    // завантажується скрипт і туди йде токен менеджера.
+    const params = new URLSearchParams(location.search);
+    const LIVE_SERVER_PORTS = ['5500', '5501'];
+    const DEFAULT_SERVER = location.protocol === 'file:' || LIVE_SERVER_PORTS.includes(location.port)
+      ? 'http://localhost:3000' : location.origin;
+    const SERVER = (() => {
+      const requested = params.get('server');
+      if (!requested) return DEFAULT_SERVER;
+      try {
+        const url = new URL(requested);
+        const local = url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname);
+        if (local) return url.origin;
+      } catch { /* невалідний URL */ }
+      console.warn('Ігноровано недозволений ?server=', requested);
+      return DEFAULT_SERVER;
+    })();
+
+    const $ = (id) => document.getElementById(id);
+    const ROOM_RE = /^order_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const STATUS = {
+      CONFIRMED: ['Підтверджено', 'var(--accent)'],
+      PROCESSING: ['Комплектується', 'var(--warn)'],
+      SHIPPED: ['Відправлено', 'var(--violet)'],
+      DELIVERED: ['Доставлено', 'var(--ok)'],
+      CANCELLED: ['Скасовано', 'var(--bad)'],
+    };
+    const WARRANTY = { PENDING: 'очікує активації', ACTIVE: 'активна', VOID: 'анульована' };
+    const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString('uk-UA', { dateStyle: 'long' }) : '';
+
+    /** Додає рядок у журнал. Тільки textContent: дані приходять від інших клієнтів */
+    function log(listId, tag, cls, text) {
+      const list = $(listId);
+      list.querySelector('.empty')?.remove();
+      const li = document.createElement('li');
+      const time = document.createElement('time');
+      time.textContent = new Date().toLocaleTimeString('uk-UA');
+      const badge = document.createElement('span');
+      badge.className = `tag ${cls}`;
+      badge.textContent = tag;
+      li.append(time, badge, document.createTextNode(text));
+      list.prepend(li);
+      while (list.children.length > 100) list.lastChild.remove();
+    }
+
+    function setPill(id, on, text) {
+      const el = $(id);
+      el.className = `pill ${on ? 'on' : 'off'}`;
+      el.textContent = text;
+    }
+
+    function normalizeRoom(value) {
+      const v = value.trim().toLowerCase();
+      return v.startsWith('order_') ? v : `order_${v}`;
+    }
+
+    // ----------------------------------------------------------- Socket.IO
+    let socket;
+    const joinedRooms = new Set();
+
+    function loadSocketIo() {
+      return new Promise((resolve, reject) => {
+        if (window.io) return resolve();
+        const script = document.createElement('script');
+        // Клієнтську бібліотеку socket.io-client роздає сам Socket.IO-сервер
+        script.src = `${SERVER}/socket.io/socket.io.js`;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error(`Не вдалося завантажити ${script.src}`));
+        document.head.append(script);
+      });
+    }
+
+    function setWsControls(connected) {
+      ['pingBtn', 'broadcastBtn', 'joinBtn'].forEach((id) => { $(id).disabled = !connected; });
+      $('leaveBtn').disabled = !connected || joinedRooms.size === 0;
+    }
+
+    function renderRooms() {
+      const box = $('roomChips');
+      box.replaceChildren(...[...joinedRooms].map((room) => {
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.textContent = room;
+        chip.title = 'Натисніть, щоб підставити в поле';
+        chip.onclick = () => { $('roomInput').value = room; };
+        return chip;
+      }));
+      $('leaveBtn').disabled = !socket?.connected || joinedRooms.size === 0;
+    }
+
+    function showStatus(p) {
+      const [label, color] = STATUS[p.status] ?? [p.status, 'var(--muted)'];
+      const card = $('statusCard');
+      card.classList.add('visible');
+      card.style.borderLeftColor = color;
+      $('statusOrder').textContent = `${p.productTitle} × ${p.quantity} · № ${p.orderId.slice(0, 8).toUpperCase()}`;
+      $('statusLabel').textContent = `${STATUS[p.previousStatus]?.[0] ?? p.previousStatus} → ${label}`;
+      $('statusLabel').style.color = color;
+      const w = p.warranty;
+      $('statusWarranty').textContent = `Гарантія ${w.months} міс.: ${WARRANTY[w.state] ?? w.state}`
+        + (w.expiresAt ? `, діє до ${fmtDate(w.expiresAt)}` : '');
+    }
+
+    async function connect() {
+      try {
+        await loadSocketIo();
+      } catch (e) {
+        log('globalLog', 'error', 'err', e.message);
+        return;
+      }
+      socket?.disconnect();
+      socket = io(SERVER, { transports: ['websocket', 'polling'] });
+
+      socket.on('connect', () => {
+        setPill('wsState', true, 'Socket.IO: підключено');
+        $('socketId').textContent = socket.id;
+        setWsControls(true);
+        log('globalLog', 'connect', 'in', `socket.id = ${socket.id}`);
+        // Кімнати живуть на сервері й губляться при розриві — перепідписуємось
+        joinedRooms.forEach((roomId) => socket.emit('joinRoom', { roomId }));
+      });
+      socket.on('disconnect', (reason) => {
+        setPill('wsState', false, 'Socket.IO: відключено');
+        $('socketId').textContent = '';
+        setWsControls(false);
+        log('globalLog', 'disconnect', 'err', reason);
+      });
+      socket.on('connect_error', (err) => log('globalLog', 'connect_error', 'err', err.message));
+
+      socket.on('pong', (data) => log('globalLog', 'pong', 'in', `сервер: ${data.timestamp}`));
+      socket.on('globalAlert', (data) => {
+        const who = data.from === socket.id ? 'ви' : data.from.slice(0, 6);
+        log('globalLog', 'globalAlert', 'in', `[${who}] ${data.message}`);
+      });
+      socket.on('joined', (data) => {
+        joinedRooms.add(data.roomId);
+        renderRooms();
+        log('roomLog', 'joined', 'room', `${data.roomId} (учасників: ${data.members})`);
+      });
+      socket.on('left', (data) => {
+        joinedRooms.delete(data.roomId);
+        renderRooms();
+        log('roomLog', 'left', 'room', data.roomId);
+      });
+      socket.on('orderStatusChanged', (data) => {
+        showStatus(data);
+        log('roomLog', 'orderStatusChanged', 'in', `${data.room}: ${data.previousStatus} → ${data.status}`);
+      });
+      socket.on('exception', (err) => log('roomLog', 'exception', 'err', err.message));
+    }
+
+    $('pingBtn').onclick = () => {
+      socket.emit('ping');
+      log('globalLog', 'ping', 'out', 'надіслано');
+    };
+    $('reconnectBtn').onclick = connect;
+    $('broadcastForm').onsubmit = (e) => {
+      e.preventDefault();
+      const message = $('broadcastInput').value.trim();
+      if (!message) return;
+      socket.emit('broadcastNotification', { message });
+      $('broadcastInput').value = '';
+    };
+    $('roomForm').onsubmit = (e) => {
+      e.preventDefault();
+      const roomId = normalizeRoom($('roomInput').value);
+      if (!ROOM_RE.test(roomId)) {
+        log('roomLog', 'error', 'err', 'Очікується UUID замовлення або order_<uuid>');
+        return;
+      }
+      socket.emit('joinRoom', { roomId });
+    };
+    $('leaveBtn').onclick = () => {
+      const value = $('roomInput').value.trim();
+      const roomId = value ? normalizeRoom(value) : [...joinedRooms].pop();
+      if (roomId) socket.emit('leaveRoom', { roomId });
+    };
+
+    // ----------------------------------------------------------------- SSE
+    let eventSource;
+
+    function stopSse() {
+      eventSource?.close();
+      eventSource = undefined;
+      setPill('sseState', false, 'SSE: вимкнено');
+      $('sseStartBtn').disabled = false;
+      $('sseStopBtn').disabled = true;
+    }
+
+    function startSse() {
+      stopSse();
+      const orderId = $('sseOrderInput').value.trim().replace(/^order_/i, '');
+      const url = new URL('/notifications/events/stream', SERVER);
+      if (orderId) url.searchParams.set('orderId', orderId);
+      eventSource = new EventSource(url);
+      $('sseStartBtn').disabled = true;
+      $('sseStopBtn').disabled = false;
+
+      eventSource.onopen = () => {
+        setPill('sseState', true, 'SSE: підключено');
+        log('sseLog', 'open', 'in', url.pathname + url.search);
+      };
+      // Іменовані події (поле event:) не потрапляють в onmessage
+      eventSource.addEventListener('metrics', ({ data, lastEventId }) => {
+        const m = JSON.parse(data);
+        $('mConn').textContent = m.activeConnections;
+        $('mRooms').textContent = m.activeOrderRooms;
+        $('mUptime').textContent = m.uptimeSec;
+        $('mHeap').textContent = m.heapUsedMb;
+        log('sseLog', 'metrics', 'sse', `#${lastEventId} ${m.status} ${new Date(m.serverTime).toLocaleTimeString('uk-UA')}`);
+      });
+      eventSource.addEventListener('orderStatusChanged', ({ data }) => {
+        const p = JSON.parse(data);
+        log('sseLog', 'orderStatusChanged', 'in', `${p.productTitle}: ${p.previousStatus} → ${p.status}`);
+      });
+      // EventSource сам перепідключається (поле retry:), тут лише показуємо стан
+      eventSource.onerror = () => {
+        setPill('sseState', false, 'SSE: перепідключення…');
+        log('sseLog', 'error', 'err', 'з\'єднання втрачено');
+      };
+    }
+
+    $('sseStartBtn').onclick = startSse;
+    $('sseStopBtn').onclick = () => { stopSse(); log('sseLog', 'close', 'out', 'потік закрито'); };
+
+    // ------------------------------------------------------- Панель менеджера
+    let accessToken = null;
+
+    async function api(path, options = {}) {
+      const response = await fetch(new URL(path, SERVER), {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
+          ...options.headers,
+        },
+      });
+      const body = response.status === 204 ? null : await response.json();
+      return { ok: response.ok, status: response.status, body };
+    }
+
+    function showResponse(result) {
+      $('apiResponse').textContent = `HTTP ${result.status}\n${JSON.stringify(result.body, null, 2)}`;
+    }
+
+    async function loadOrders() {
+      const result = await api('/orders');
+      if (!result.ok) return showResponse(result);
+      const select = $('orderSelect');
+      select.replaceChildren(...result.body.map((o) => {
+        const option = document.createElement('option');
+        option.value = o.orderId;
+        option.textContent = `${o.orderId.slice(0, 8)} · ${o.productTitle} · ${o.status}`;
+        return option;
+      }));
+      if (!result.body.length) select.append(new Option('Замовлень немає', ''));
+      ['orderSelect', 'statusSelect', 'updateStatusBtn', 'watchBtn', 'reloadOrdersBtn']
+        .forEach((id) => { $(id).disabled = !result.body.length && id !== 'reloadOrdersBtn'; });
+    }
+
+    $('loginForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const result = await api('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email: $('loginEmail').value, password: $('loginPassword').value }),
+      });
+      if (!result.ok) {
+        $('loginState').textContent = `Помилка входу: ${result.body?.message ?? result.status}`;
+        return;
+      }
+      accessToken = result.body.accessToken;
+      $('loginPassword').value = '';
+      const me = await api('/auth/me');
+      $('loginState').textContent = `Ви увійшли як ${me.body.email} (${me.body.role})`;
+      await loadOrders();
+    };
+    $('reloadOrdersBtn').onclick = loadOrders;
+    $('watchBtn').onclick = () => {
+      const orderId = $('orderSelect').value;
+      if (!orderId) return;
+      $('roomInput').value = `order_${orderId}`;
+      $('sseOrderInput').value = orderId;
+      socket?.emit('joinRoom', { roomId: `order_${orderId}` });
+    };
+    $('updateStatusBtn').onclick = async () => {
+      const orderId = $('orderSelect').value;
+      if (!orderId) return;
+      const result = await api(`/orders/${orderId}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: $('statusSelect').value }),
+      });
+      showResponse(result);
+      if (result.ok) await loadOrders().then(() => { $('orderSelect').value = orderId; });
+    };
+
+    // ------------------------------------------------------------ Старт
+    // Посилання з листа: client.html?orderId=<uuid> — одразу підписуємось
+    const initialOrder = params.get('orderId');
+    if (initialOrder) {
+      $('roomInput').value = `order_${initialOrder}`;
+      $('sseOrderInput').value = initialOrder;
+      if (ROOM_RE.test(normalizeRoom(initialOrder))) joinedRooms.add(normalizeRoom(initialOrder));
+    }
+    connect();
+    startSse();
+  </script>
+</body>
+</html>

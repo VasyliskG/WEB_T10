@@ -1,0 +1,60 @@
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [NestFactory] Starting Nest application...
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [InstanceLoader] AppModule dependencies initialized +36ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [InstanceLoader] TypeOrmModule dependencies initialized +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [InstanceLoader] PassportModule dependencies initialized +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [InstanceLoader] SharedModule dependencies initialized +1ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [InstanceLoader] JwtModule dependencies initialized +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [InstanceLoader] NotificationsModule dependencies initialized +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [InstanceLoader] TypeOrmCoreModule dependencies initialized +31ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [InstanceLoader] TypeOrmModule dependencies initialized +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [InstanceLoader] TypeOrmModule dependencies initialized +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [InstanceLoader] TypeOrmModule dependencies initialized +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [InstanceLoader] TypeOrmModule dependencies initialized +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [InstanceLoader] TypeOrmModule dependencies initialized +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [InstanceLoader] UsersModule dependencies initialized +1ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [InstanceLoader] FeaturesModule dependencies initialized +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [InstanceLoader] AuthModule dependencies initialized +1ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [InstanceLoader] BrandsModule dependencies initialized +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [InstanceLoader] GadgetsModule dependencies initialized +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [InstanceLoader] OrdersModule dependencies initialized +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [EventsGateway] EventsGateway initialized on port 3003
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [WebSocketsController] EventsGateway subscribed to the "ping" message +1ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [WebSocketsController] EventsGateway subscribed to the "broadcastNotification" message +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [WebSocketsController] EventsGateway subscribed to the "joinRoom" message +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [WebSocketsController] EventsGateway subscribed to the "leaveRoom" message +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RoutesResolver] GadgetsController {/gadgets}: +3ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/gadgets, GET} route +2ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/gadgets/:id/full, GET} route +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/gadgets/:id, GET} route +1ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/gadgets/transactional, POST} route +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/gadgets/:id/transactional, PUT} route +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/gadgets, POST} route +1ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/gadgets/:id/restore, PATCH} route +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/gadgets/:id, PATCH} route +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/gadgets/:id/permanent, DELETE} route +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/gadgets/:id, DELETE} route +1ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RoutesResolver] BrandsController {/brands}: +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/brands, GET} route +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/brands/:id, GET} route +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/brands, POST} route +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/brands/:id, DELETE} route +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RoutesResolver] FeaturesController {/features}: +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/features, GET} route +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/features, POST} route +1ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RoutesResolver] OrdersController {/orders}: +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/orders, GET} route +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/orders/:id, GET} route +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/orders, POST} route +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/orders/:id/status, PATCH} route +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RoutesResolver] NotificationsController {/notifications}: +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/notifications/events/stream, GET} route +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RoutesResolver] AuthController {/auth}: +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/auth/register, POST} route +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/auth/login, POST} route +1ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/auth/me, GET} route +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/auth/refresh, POST} route +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [RouterExplorer] Mapped {/auth/logout, POST} route +0ms
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [MailService] SMTP-сервер доступний: localhost:1025
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [GadgetsService] У базі вже є 6 гаджет(ів), початкові дані не додаються.
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [OrdersService] Сервіс замовлень успішно підключено до білінгу та каталогу.
+[Nest] 505554  - 11/27/2026, 4:52:45 PM     LOG [NestApplication] Nest application successfully started +1ms
